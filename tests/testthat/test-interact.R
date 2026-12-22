@@ -289,6 +289,18 @@ test_that("works when formula is passed in as an object", {
   expect_identical(rec1, rec3)
 })
 
+test_that("printing works when formula is passed in as an object (#1530)", {
+  cars_formula <- ~ starts_with("v"):starts_with("a")
+
+  rec_obj <- recipe(~., data = mtcars) |>
+    step_interact(terms = cars_formula)
+  rec_bang <- recipe(~., data = mtcars) |>
+    step_interact(terms = !!cars_formula)
+
+  expect_snapshot(print(rec_obj))
+  expect_snapshot(print(rec_bang))
+})
+
 test_that("works with long formulas (#1231)", {
   df_long <- data.frame(
     a = 1:10,
