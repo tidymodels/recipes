@@ -8,6 +8,36 @@
       ! Name collision occurred. The following variable names already exist:
       * `x1ax2`
 
+# printing works when formula is passed in as an object (#1530)
+
+    Code
+      print(rec_obj)
+    Message
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      predictor: 11
+      
+      -- Operations 
+      * Interactions with: cars_formula
+
+---
+
+    Code
+      print(rec_bang)
+    Message
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      predictor: 11
+      
+      -- Operations 
+      * Interactions with: starts_with("v"):starts_with("a")
+
 # gives informative error if terms isn't a formula (#1299)
 
     Code

@@ -2,6 +2,8 @@
 
 ## Bug Fixes
 
+* `step_interact()` no longer errors when printing an untrained recipe created with a formula stored in an external object, and its documentation now explains using `!!` to embed external formulas. (#1530)
+
 * `step_relevel()` now reports the correct columns in its error message when the reference level is missing from some of the selected columns. (#1567)
 
 # recipes 1.4.0

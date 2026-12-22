@@ -43,6 +43,12 @@
 #' the formula is now `(x_2 + x_3 + x_4 + x_5 + x_6):z` and all two-way
 #' interactions are created.
 #'
+#' When an interaction formula is stored in an external object, use
+#' quasiquotation (`!!`) to embed the formula directly in the step call (for
+#' example, `step_interact(!!interac_term)`). This embeds the formula in the
+#' recipe so it displays the formula terms when printed and remains portable
+#' across sessions.
+#'
 #' # Tidying
 #'
 #' When you [`tidy()`][tidy.recipe()] this step, a tibble is returned with
@@ -68,6 +74,13 @@
 #' int_mod_2 <- rec |>
 #'   step_dummy(sex, species, island) |>
 #'   step_interact(terms = ~ body_mass_g:starts_with("species"))
+#'
+#' # use `!!` to embed a formula stored in an object
+#' interac_term <- ~ body_mass_g:starts_with("species")
+#' int_mod_3 <- rec |>
+#'   step_dummy(sex, species, island) |>
+#'   step_interact(terms = !!interac_term)
+#' int_mod_3
 #'
 #' int_mod_1 <- prep(int_mod_1, training = penguins)
 #' int_mod_2 <- prep(int_mod_2, training = penguins)
@@ -352,15 +365,20 @@ print.step_interact <-
         x$objects,
         function(x) utils::tail(attr(x, "term.labels"), 1)
       )
+      untrained_terms <- list()
     } else {
-      terms <- as_label(x$terms[[1]])
-      if (terms == "<empty>") {
-        terms <- ""
+      term_quo <- x$terms[[1]]
+      if (rlang::quo_is_missing(term_quo)) {
+        untrained_terms <- list()
       } else {
-        terms <- as.character(as.formula(terms))[-1]
+        term_expr <- rlang::quo_get_expr(term_quo)
+        if (rlang::is_formula(term_expr)) {
+          term_quo <- rlang::quo_set_expr(term_quo, rlang::f_rhs(term_expr))
+        }
+        untrained_terms <- list(term_quo)
       }
+      terms <- character()
     }
-    untrained_terms <- rlang::parse_quos(terms, rlang::current_env())
     print_step(terms, untrained_terms, x$trained, title, width)
     invisible(x)
   }

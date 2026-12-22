@@ -82,6 +82,12 @@ so on) or you could use \code{starts_with("x_"):z}. When \code{\link[=prep]{prep
 step, \code{starts_with("x_")} resolves to \code{(x_2 + x_3 + x_4 + x_5 + x_6)} so that
 the formula is now \code{(x_2 + x_3 + x_4 + x_5 + x_6):z} and all two-way
 interactions are created.
+
+When an interaction formula is stored in an external object, use
+quasiquotation (\verb{!!}) to embed the formula directly in the step call (for
+example, \code{step_interact(!!interac_term)}). This embeds the formula in the
+recipe so it displays the formula terms when printed and remains portable
+across sessions.
 }
 \section{Tidying}{
 When you \code{\link[=tidy.recipe]{tidy()}} this step, a tibble is returned with
@@ -113,6 +119,13 @@ int_mod_1 <- rec |>
 int_mod_2 <- rec |>
   step_dummy(sex, species, island) |>
   step_interact(terms = ~ body_mass_g:starts_with("species"))
+
+# use `!!` to embed a formula stored in an object
+interac_term <- ~ body_mass_g:starts_with("species")
+int_mod_3 <- rec |>
+  step_dummy(sex, species, island) |>
+  step_interact(terms = !!interac_term)
+int_mod_3
 
 int_mod_1 <- prep(int_mod_1, training = penguins)
 int_mod_2 <- prep(int_mod_2, training = penguins)
